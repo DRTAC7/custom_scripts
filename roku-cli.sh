@@ -129,11 +129,13 @@ roku_manual() {
 
 roku_connect() {
     if curl -fsS --connect-timeout 2 \
-        "http://${roku_ip}:8060/query/device-info" >/dev/null; then
+        "http://${roku_ip}:8060/query/device-info" > /dev/null; then
         echo "Connected to Roku: ${roku_ip}"
+        sleep 3
         return 0
     else
         echo "Unable to connect to Roku: ${roku_ip}"
+        sleep 3
         return 1
     fi
 }
@@ -219,5 +221,3 @@ case "$keypress" in
 esac
 
 done
-
-
