@@ -52,40 +52,40 @@ roku_scan() {
     echo "Searching for Roku devices..."
 
     mapfile -t roku_devices < <(python3 - <<'PY'
-import socket
-import re
+    import socket
+    import re
 
-message = (
-    'M-SEARCH * HTTP/1.1\r\n'
-    'HOST: 239.255.255.250:1900\r\n'
-    'MAN: "ssdp:discover"\r\n'
-    'MX: 3\r\n'
-    'ST: roku:ecp\r\n\r\n'
-)
+    message = (
+        'M-SEARCH * HTTP/1.1\r\n'
+        'HOST: 239.255.255.250:1900\r\n'
+        'MAN: "ssdp:discover"\r\n'
+        'MX: 3\r\n'
+        'ST: roku:ecp\r\n\r\n'
+    )
 
-sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-sock.settimeout(4)
-sock.sendto(message.encode(), ('239.255.255.250', 1900))
+    sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    sock.settimeout(4)
+    sock.sendto(message.encode(), ('239.255.255.250', 1900))
 
-devices = set()
+    devices = set()
 
-try:
-    while True:
-        data, addr = sock.recvfrom(4096)
-        response = data.decode(errors='replace')
+    try:
+        while True:
+            data, addr = sock.recvfrom(4096)
+            response = data.decode(errors='replace')
 
-        if 'roku:ecp' in response.lower():
-            match = re.search(r'(?im)^LOCATION:\s*http://([^:/\s]+)', response)
-            devices.add(match.group(1) if match else addr[0])
-except socket.timeout:
-    pass
+            if 'roku:ecp' in response.lower():
+                match = re.search(r'(?im)^LOCATION:\s*http://([^:/\s]+)', response)
+                devices.add(match.group(1) if match else addr[0])
+    except socket.timeout:
+        pass
 
-sock.close()
+    sock.close()
 
-for ip in sorted(devices):
-    print(ip)
-PY
-)
+    for ip in sorted(devices):
+        print(ip)
+    PY
+    )
 
     if [[ ${#roku_devices[@]} -eq 0 ]]; then
         echo "No Roku devices found."
@@ -206,18 +206,18 @@ case "$keypress" in
    s|S|'[B') curl -d '' "http://${roku_ip}:8060/keypress/Down";;
    d|D|'[C') curl -d '' "http://${roku_ip}:8060/keypress/Right";;
    a|A|'[D') curl -d '' "http://${roku_ip}:8060/keypress/Left";;
-     '') curl -d '' "http://${roku_ip}:8060/keypress/Select";;
-    h|H) curl -d '' "http://${roku_ip}:8060/keypress/Home";;
-    b|B) curl -d '' "http://${roku_ip}:8060/keypress/Back";;
-    p|P) curl -d '' "http://${roku_ip}:8060/keypress/Play";;
-    +|=) curl -d '' "http://${roku_ip}:8060/keypress/VolumeUp";;
-    -|_) curl -d '' "http://${roku_ip}:8060/keypress/VolumeDown";;
+         '') curl -d '' "http://${roku_ip}:8060/keypress/Select";;
+        h|H) curl -d '' "http://${roku_ip}:8060/keypress/Home";;
+        b|B) curl -d '' "http://${roku_ip}:8060/keypress/Back";;
+        p|P) curl -d '' "http://${roku_ip}:8060/keypress/Play";;
+        +|=) curl -d '' "http://${roku_ip}:8060/keypress/VolumeUp";;
+        -|_) curl -d '' "http://${roku_ip}:8060/keypress/VolumeDown";;
   .|'>'|']') curl -d '' "http://${roku_ip}:8060/keypress/Fwd";;
   ,|'<'|'[') curl -d '' "http://${roku_ip}:8060/keypress/Rev";;
-    m|M) curl -d '' "http://${roku_ip}:8060/keypress/VolumeMute";; 
-    q|Q) exit;;
-    c|C) roku_scan;;
-    t|T) text_input;;
+        m|M) curl -d '' "http://${roku_ip}:8060/keypress/VolumeMute";; 
+        q|Q) exit;;
+        c|C) roku_scan;;
+        t|T) text_input;;
 esac
 
 done
